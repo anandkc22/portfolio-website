@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-anton), "Anton", Impact, sans-serif;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+  --color-cream: #F3EFEA;
+  --color-obsidian: #121212;
+  --color-accent: #FF551A;
+  --color-cobalt: #1D4ED8;
+}
+
+@utility writing-vertical-rl {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+@utility hero-outline-stroke {
+  color: transparent;
+  -webkit-text-stroke: 2px #121212;
+  paint-order: stroke fill;
+}
+
+@utility ghost-numeral-stroke {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(18, 18, 18, 0.14);
+}
+
+@utility ghost-numeral-stroke-light {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(243, 239, 234, 0.1);
+}
+
+@utility hero-outline-stroke-light {
+  color: transparent;
+  -webkit-text-stroke: 2px #F3EFEA;
+  paint-order: stroke fill;
+}
+
+@utility chamfer-card {
+  clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 0 100%);
+}
+
+@utility chamfer-card-inner {
+  clip-path: polygon(0 0, calc(100% - 28.5px) 0, 100% 28.5px, 100% 100%, 0 100%);
+}
+
+@utility hero-plinth-chamfer {
+  clip-path: polygon(56px 0, 100% 0, 100% 100%, 0 100%, 0 56px);
+}
+
+@utility hero-portrait-chamfer {
+  clip-path: polygon(0 0, calc(100% - 32px) 0, 100% 32px, 100% 100%, 0 100%);
+}
+
+@utility hero-portrait-chamfer-inner {
+  clip-path: polygon(0 0, calc(100% - 31px) 0, 100% 31px, 100% 100%, 0 100%);
+}
+
+@utility capabilities-step-notch {
+  clip-path: polygon(0 0, 22% 0, 23.6% 28px, 100% 28px, 100% 100%, 0 100%);
+}

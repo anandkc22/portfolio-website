@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Next.js & build outputs
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+# Environment files
+.env*
+!.env.example
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+
+# Local tooling & planning notes
+.agent/
+POLISH_PLAN.md
+
+# OS, logs & local captures
+.DS_Store
+*.log
+*.mp4
+*.webm
+screenshots/
+recordings/
