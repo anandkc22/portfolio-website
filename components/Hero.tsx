@@ -275,9 +275,9 @@ export default function Hero() {
       </div>
 
       {/* Main Content Wrapper */}
-      <div className="relative z-10 w-full md:h-full px-5 md:px-6 flex flex-col md:flex-row md:items-center">
+      <div className="relative z-10 w-full md:h-full px-4 sm:px-5 md:px-6 flex flex-col md:flex-row md:items-center">
         {/* Mobile Margin Label */}
-        <div className="md:hidden flex items-center gap-2.5 mb-4">
+        <div className="md:hidden flex items-center gap-2.5 mb-3">
           <span aria-hidden="true" className="w-2 h-2 bg-[#FF551A] animate-pulse shrink-0" />
           <p className="font-mono text-[11px] font-medium tracking-[0.2em] text-[#121212]/75 uppercase">
             {SITE_META.heroMarginLabel}
@@ -295,7 +295,7 @@ export default function Hero() {
         </div>
 
         {/* Asymmetric Interlocking 12-Column Stage */}
-        <div className="flex-1 min-w-0 max-w-[1220px] mx-auto w-full md:pl-6 lg:pl-10 grid grid-cols-1 md:grid-cols-12 items-center gap-8 md:gap-2 lg:gap-4">
+        <div className="flex-1 min-w-0 max-w-[1220px] mx-auto w-full md:pl-6 lg:pl-10 grid grid-cols-1 md:grid-cols-12 items-center gap-7 md:gap-2 lg:gap-4">
           {/* Left Zone: Asymmetric Staggered Typography + Editorial Sub-Bar */}
           <div
             ref={headlineBlockRef}
@@ -312,7 +312,7 @@ export default function Hero() {
                 </span>
               </div>
 
-              <h1 className="font-display uppercase text-[#121212] text-[clamp(2.9rem,13.5vw,4.1rem)] md:text-[clamp(3.35rem,5.7vw,5.6rem)] xl:text-[clamp(4.1rem,6vw,6.6rem)] leading-[0.88] tracking-[0.005em]">
+              <h1 className="font-display uppercase text-[#121212] text-[clamp(2.6rem,12.8vw,4.1rem)] md:text-[clamp(3.35rem,5.7vw,5.6rem)] xl:text-[clamp(4.1rem,6vw,6.6rem)] leading-[0.88] tracking-[0.005em]">
                 {SITE_META.heroHeadlineSegments.map((line, idx) => (
                   <span
                     key={`${line.solid}${line.outline}`}
@@ -379,7 +379,7 @@ export default function Hero() {
               ref={portraitRevealRef}
               onMouseEnter={handlePortraitEnter}
               onMouseLeave={handlePortraitLeave}
-              className="group/portrait relative z-10 mx-auto md:mx-0 w-full max-w-[275px] sm:max-w-[300px] md:w-[min(100%,39dvh)] lg:w-[min(100%,41dvh)] md:max-w-[350px] will-change-transform"
+              className="group/portrait relative z-10 mx-auto md:mx-0 w-full max-w-[244px] sm:max-w-[288px] md:w-[min(100%,39dvh)] lg:w-[min(100%,41dvh)] md:max-w-[350px] will-change-transform"
             >
               {/* Minimal Architectural Offset Ghost Frame (Counters Portrait Pointer Drift) */}
               <div
@@ -421,7 +421,7 @@ export default function Hero() {
                 {/* Lightweight Cream-Backed Circular Stamp Seal (Accelerates on Portrait Hover) */}
                 <div
                   aria-label="Build 2026 stamp"
-                  className="absolute -top-4 -right-4 md:-top-5 md:-right-5 z-30 w-[80px] h-[80px] rounded-full bg-[#F3EFEA] text-[#121212] border border-[#121212]/25 group-hover/portrait:border-[#FF551A] group-hover/portrait:scale-105 transition-all duration-300 flex items-center justify-center select-none"
+                  className="absolute -top-3 -right-3 sm:-top-4 sm:-right-4 md:-top-5 md:-right-5 z-30 w-[76px] h-[76px] sm:w-[80px] sm:h-[80px] rounded-full bg-[#F3EFEA] text-[#121212] border border-[#121212]/25 group-hover/portrait:border-[#FF551A] group-hover/portrait:scale-105 transition-all duration-300 flex items-center justify-center select-none"
                 >
                   <div ref={stampRingRef} className="relative w-full h-full will-change-transform">
                     {STAMP_CHARS.map((char, idx) => {

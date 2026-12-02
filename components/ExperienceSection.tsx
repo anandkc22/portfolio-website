@@ -113,9 +113,9 @@ export default function ExperienceSection() {
         03
       </div>
 
-      <div className="relative z-10 flex-1 w-full max-w-[1280px] mx-auto px-5 sm:px-6 md:px-10 flex flex-col">
+      <div className="relative z-10 flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 md:px-10 flex flex-col">
         {/* Top Architectural Header Band */}
-        <div className="border-x border-b border-[#121212]/20 px-5 sm:px-8 lg:px-12 pt-10 pb-6 md:pt-12 md:pb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="border-x border-b border-[#121212]/20 px-4 sm:px-8 lg:px-12 pt-9 pb-6 md:pt-12 md:pb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5 mb-2">
               <span aria-hidden="true" className="w-2 h-2 bg-[#FF551A] shrink-0" />
@@ -136,7 +136,7 @@ export default function ExperienceSection() {
         {/* Asymmetric Grid-Bound Editorial Ledger */}
         <div className="flex-1 border-x border-[#121212]/20 grid grid-cols-1 lg:grid-cols-12">
           {/* Left 7 Columns: Clean Architectural Timeline Ledger */}
-          <article className="experience-reveal-card will-change-transform lg:col-span-7 lg:border-r border-[#121212]/20 px-5 sm:px-8 lg:px-12 py-8 lg:py-10 flex flex-col justify-between">
+          <article className="experience-reveal-card will-change-transform lg:col-span-7 lg:border-r border-[#121212]/20 px-4 sm:px-8 lg:px-12 py-7 sm:py-8 lg:py-10 flex flex-col justify-between">
             <div>
               {/* Accent-Barred Role Header with Animated Vertical Accent Line */}
               <div className="relative pl-4 sm:pl-5">
@@ -207,7 +207,7 @@ export default function ExperienceSection() {
 
           {/* Right 5 Columns: Inverted Split Academic Panel */}
           <article className="experience-reveal-card will-change-transform lg:col-span-5 flex flex-col justify-between border-t lg:border-t-0 border-[#121212]/20">
-            <div className="px-5 sm:px-8 lg:px-10 py-6 border-b border-[#121212]/20 flex items-center justify-between">
+            <div className="px-4 sm:px-8 lg:px-10 py-5 sm:py-6 border-b border-[#121212]/20 flex items-center justify-between gap-2">
               <span className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#121212]/60 uppercase">
                 ACADEMIC FOUNDATION
               </span>
@@ -216,7 +216,7 @@ export default function ExperienceSection() {
               </span>
             </div>
 
-            <div className="flex-1 px-5 sm:px-8 lg:px-10 py-8 flex flex-col justify-between">
+            <div className="flex-1 px-4 sm:px-8 lg:px-10 py-7 sm:py-8 flex flex-col justify-between">
               <div>
                 <div className="flex items-end justify-between gap-4 pb-5 border-b-2 border-[#121212]">
                   <h3 className="font-display text-[28px] sm:text-[34px] leading-none tracking-[0.02em] uppercase text-[#121212]">
@@ -259,7 +259,7 @@ export default function ExperienceSection() {
                 </ul>
               </div>
 
-              <div className="mt-8 pt-4 border-t border-[#121212]/15 flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-[#121212]/50 uppercase">
+              <div className="mt-8 pt-4 border-t border-[#121212]/15 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.18em] text-[#121212]/50 uppercase">
                 <span>ERNAKULAM, KERALA</span>
                 <span>B.VOC SOFTWARE DEV</span>
               </div>

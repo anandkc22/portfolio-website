@@ -179,9 +179,9 @@ export default function Footer() {
       </div>
 
       {/* Main Closing Poster Spread */}
-      <div className="relative z-10 flex-1 w-full max-w-[1280px] mx-auto px-5 sm:px-6 md:px-10 flex flex-col justify-between py-10 md:py-12">
+      <div className="relative z-10 flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 md:px-10 flex flex-col justify-between py-8 sm:py-10 md:py-12">
         {/* Top Architectural Status Strip */}
-        <div className="border-b border-[#F3EFEA]/15 pb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="border-b border-[#F3EFEA]/15 pb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="flex items-center gap-2.5">
             <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
               <span className="animate-pulse inline-flex h-2 w-2 bg-[#FF551A]" />
@@ -191,7 +191,7 @@ export default function Footer() {
             </span>
           </div>
 
-          <div className="flex items-center gap-4 font-mono text-[11px] tracking-[0.16em] text-[#F3EFEA]/55 uppercase tabular-nums">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 font-mono text-[10.5px] sm:text-[11px] tracking-[0.16em] text-[#F3EFEA]/55 uppercase tabular-nums">
             <span>{SITE_META.location}</span>
             <span aria-hidden="true" className="hidden sm:inline text-[#FF551A]">
               •
@@ -201,7 +201,7 @@ export default function Footer() {
         </div>
 
         {/* Center Asymmetric Poster Composition */}
-        <div className="my-auto py-10 md:py-12 grid grid-cols-1 lg:grid-cols-12 items-end gap-10 lg:gap-12">
+        <div className="my-auto py-8 sm:py-10 md:py-12 grid grid-cols-1 lg:grid-cols-12 items-end gap-8 sm:gap-10 lg:gap-12">
           {/* Left 7 Columns: Monumental Split Solid / Outlined / Accent Display Typography */}
           <div ref={headlineStageRef} className="lg:col-span-7 will-change-transform">
             <p className="font-mono text-[11px] font-medium tracking-[0.2em] text-[#FF551A] uppercase mb-4">
@@ -255,7 +255,7 @@ export default function Footer() {
                   ? 'Email address copied to clipboard'
                   : `Copy email address ${SITE_META.email}`
               }
-              className="group w-full bg-[#FF551A] hover:bg-[#ff6d3b] transition-colors duration-150 px-5 py-4 flex items-center justify-between gap-3 text-[#F3EFEA] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F3EFEA]"
+              className="group w-full bg-[#FF551A] hover:bg-[#ff6d3b] transition-colors duration-150 px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-[#F3EFEA] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F3EFEA]"
             >
               <span className="font-sans text-sm sm:text-lg font-bold tracking-[-0.01em] truncate">
                 {copied ? 'COPIED TO CLIPBOARD' : SITE_META.email}
@@ -314,7 +314,7 @@ export default function Footer() {
 
           <nav
             aria-label="Social and resume links"
-            className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
+            className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-6 gap-y-3"
           >
             {FOOTER_LINKS.map((link) => (
               <a

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { NAV_LINKS, SITE_META } from '@/src/data/portfolio';
 import {
@@ -89,6 +89,17 @@ export default function Navbar() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
   const handleAnchorClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
     const targetId = extractHashTargetId(href);
     if (!targetId) return;
@@ -133,7 +144,7 @@ export default function Navbar() {
       ref={headerRef}
       className="sticky top-0 z-40 w-full bg-[#F3EFEA]/95 backdrop-blur-sm border-b border-[#121212]/20"
     >
-      <div className="w-full px-5 md:px-6 h-16 flex items-center justify-between gap-6">
+      <div className="w-full px-4 sm:px-5 md:px-6 h-16 flex items-center justify-between gap-3 sm:gap-6">
         {/* Zone 1: Pure Black & White Architectural AKC Monogram Logo */}
         <a
           ref={logoRef}
@@ -182,7 +193,7 @@ export default function Navbar() {
             href={SITE_META.cvUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1.5 rounded-full bg-[#121212] text-[#F3EFEA] px-5 py-2 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase whitespace-nowrap shrink-0 hover:bg-[#FF551A] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF551A]"
+            className="group inline-flex items-center gap-1.5 rounded-full bg-[#121212] text-[#F3EFEA] px-4 sm:px-5 py-2 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase whitespace-nowrap shrink-0 hover:bg-[#FF551A] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF551A]"
           >
             <span>CV</span>
             <ArrowUpRight
@@ -215,29 +226,36 @@ export default function Navbar() {
         className="h-[2px] w-full bg-[#FF551A] origin-left scale-x-0 will-change-transform"
       />
 
-      {/* Mobile Navigation Drawer */}
+      {/* Overlay Mobile Navigation Drawer (avoids pushing page layout down on toggle) */}
       {mobileMenuOpen && (
         <nav
           id="mobile-nav-panel"
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-[#121212]/15 bg-[#F3EFEA] px-5 sm:px-6 py-4"
+          className="md:hidden absolute left-0 right-0 top-full z-30 border-t border-b border-[#121212]/20 bg-[#F3EFEA]/98 backdrop-blur-md shadow-[0_18px_40px_rgba(18,18,18,0.16)] px-4 sm:px-6 py-3"
         >
           <ul className="flex flex-col divide-y divide-[#121212]/10">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  onClick={(e) => handleAnchorClick(e, link.href)}
-                  className="group flex items-center justify-between py-3.5 font-mono text-xs font-semibold tracking-[0.16em] text-[#121212] uppercase hover:text-[#FF551A] transition-colors"
-                >
-                  <span>{link.label}</span>
-                  <ArrowUpRight
-                    className="w-4 h-4 opacity-50 transition-transform duration-200 ease-out group-hover:rotate-45 group-hover:opacity-100"
-                    aria-hidden="true"
-                  />
-                </a>
-              </li>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActive = activeHref === link.href;
+              return (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    onClick={(e) => handleAnchorClick(e, link.href)}
+                    className={`group flex items-center justify-between py-3.5 font-mono text-xs font-semibold tracking-[0.16em] uppercase transition-colors ${
+                      isActive ? 'text-[#FF551A]' : 'text-[#121212] hover:text-[#FF551A]'
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                    <ArrowUpRight
+                      className={`w-4 h-4 transition-transform duration-200 ease-out group-hover:rotate-45 group-hover:opacity-100 ${
+                        isActive ? 'opacity-100 text-[#FF551A]' : 'opacity-50'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       )}
