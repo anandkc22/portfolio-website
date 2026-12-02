@@ -6,7 +6,9 @@ import { ArrowDownRight } from 'lucide-react';
 import { SITE_META } from '@/src/data/portfolio';
 import anandPortrait from '@/src/assets/images/anand_kc_profile.png';
 import {
+  attachMagnetic,
   attachPointerLayers,
+  getLenisInstance,
   gsap,
   registerGsapPlugins,
   useIsomorphicLayoutEffect,
@@ -29,11 +31,15 @@ export default function Hero() {
   const wireframeMouseRef = useRef<HTMLDivElement>(null);
   const ghostIndexRef = useRef<HTMLDivElement>(null);
   const ghostMouseRef = useRef<HTMLDivElement>(null);
+  const ctaRef = useRef<HTMLAnchorElement>(null);
 
   useIsomorphicLayoutEffect(() => {
     registerGsapPlugins();
 
     let detachPointer = () => {};
+    let detachMagnetic = () => {};
+    let fallbackTimer: number | null = null;
+    let onPreloaderDone: (() => void) | null = null;
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
@@ -44,7 +50,10 @@ export default function Hero() {
         const vGridLines = gsap.utils.toArray<HTMLElement>('.hero-grid-v');
         const hGridLines = gsap.utils.toArray<HTMLElement>('.hero-grid-h');
 
-        const entranceTl = gsap.timeline({ defaults: { force3D: true } });
+        const entranceTl = gsap.timeline({
+          paused: true,
+          defaults: { force3D: true },
+        });
 
         if (vGridLines.length > 0) {
           entranceTl.from(
@@ -58,33 +67,33 @@ export default function Hero() {
           entranceTl.from(
             hGridLines,
             { scaleX: 0, transformOrigin: 'left', duration: 0.9, ease: 'power3.out' },
-            0.1
+            0.08
           );
         }
 
         entranceTl.from(
           headlineLines,
           {
-            y: 64,
-            opacity: 0,
-            duration: 0.85,
+            yPercent: 105,
+            clipPath: 'inset(0% 0% 100% 0%)',
+            duration: 0.9,
             ease: 'power4.out',
-            stagger: 0.1,
+            stagger: 0.09,
           },
-          0.05
+          0.04
         );
 
         if (subElements.length > 0) {
           entranceTl.from(
             subElements,
             {
-              y: 20,
+              y: 22,
               opacity: 0,
               duration: 0.65,
               ease: 'power3.out',
               stagger: 0.08,
             },
-            0.28
+            0.25
           );
         }
 
@@ -92,12 +101,13 @@ export default function Hero() {
           entranceTl.from(
             portraitRevealRef.current,
             {
-              y: 36,
-              scale: 0.97,
-              duration: 0.85,
+              y: 44,
+              scale: 0.94,
+              clipPath: 'inset(14% 0% 0% 0%)',
+              duration: 0.9,
               ease: 'power4.out',
             },
-            0.12
+            0.08
           );
         }
 
@@ -106,19 +116,30 @@ export default function Hero() {
             ghostIndexRef.current,
             {
               opacity: 0,
-              y: 28,
+              y: 36,
               duration: 0.85,
               ease: 'power3.out',
             },
-            0.25
+            0.2
           );
         }
+
+        let started = false;
+        const playEntrance = () => {
+          if (started) return;
+          started = true;
+          entranceTl.play();
+        };
+
+        onPreloaderDone = playEntrance;
+        window.addEventListener('akc:preloader-done', playEntrance, { once: true });
+        fallbackTimer = window.setTimeout(playEntrance, 650);
 
         // Continuous 360-degree linear rotation on circular BUILD • 2026 • stamp badge
         if (stampRingRef.current) {
           stampTweenRef.current = gsap.to(stampRingRef.current, {
             rotation: 360,
-            duration: 20,
+            duration: 18,
             repeat: -1,
             ease: 'none',
             force3D: true,
@@ -129,7 +150,7 @@ export default function Hero() {
         if (sectionRef.current) {
           if (headlineBlockRef.current) {
             gsap.to(headlineBlockRef.current, {
-              y: -22,
+              y: -44,
               ease: 'none',
               force3D: true,
               scrollTrigger: {
@@ -143,7 +164,7 @@ export default function Hero() {
 
           if (portraitParallaxRef.current) {
             gsap.to(portraitParallaxRef.current, {
-              y: 24,
+              y: 42,
               ease: 'none',
               force3D: true,
               scrollTrigger: {
@@ -157,7 +178,7 @@ export default function Hero() {
 
           if (ghostIndexRef.current) {
             gsap.to(ghostIndexRef.current, {
-              y: -30,
+              y: -60,
               ease: 'none',
               force3D: true,
               scrollTrigger: {
@@ -172,16 +193,21 @@ export default function Hero() {
 
         // Interactive multi-layer pointer parallax across hero stage
         detachPointer = attachPointerLayers(sectionRef.current, [
-          { target: headlineMouseRef.current, maxX: 8, maxY: 5, duration: 0.75 },
-          { target: portraitMouseRef.current, maxX: -14, maxY: -9, duration: 0.65 },
-          { target: wireframeMouseRef.current, maxX: 12, maxY: 10, duration: 0.55 },
-          { target: ghostMouseRef.current, maxX: 18, maxY: 12, duration: 0.85 },
+          { target: headlineMouseRef.current, maxX: 14, maxY: 8, duration: 0.75 },
+          { target: portraitMouseRef.current, maxX: -20, maxY: -13, duration: 0.6 },
+          { target: wireframeMouseRef.current, maxX: 18, maxY: 14, duration: 0.5 },
+          { target: ghostMouseRef.current, maxX: 26, maxY: 18, duration: 0.85 },
         ]);
+
+        detachMagnetic = attachMagnetic(ctaRef.current, 0.28);
       });
     }, sectionRef);
 
     return () => {
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      if (onPreloaderDone) window.removeEventListener('akc:preloader-done', onPreloaderDone);
       detachPointer();
+      detachMagnetic();
       ctx.revert();
     };
   }, []);
@@ -208,10 +234,17 @@ export default function Hero() {
     const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 64;
     const offsetY = getAnchorScrollOffset('#projects', headerHeight);
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lenis = getLenisInstance();
 
     if (prefersReducedMotion) {
       const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - offsetY;
       window.scrollTo({ top: Math.max(0, targetTop) });
+    } else if (lenis) {
+      lenis.scrollTo(targetEl, {
+        offset: -offsetY,
+        duration: 1.25,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      });
     } else {
       gsap.to(window, {
         duration: 0.9,
@@ -269,11 +302,10 @@ export default function Hero() {
             className="md:col-span-7 flex flex-col justify-center z-20 will-change-transform"
           >
             <div ref={headlineMouseRef} className="will-change-transform">
-              {/* Desktop Micro-Registration Eyebrow with Live Pulse */}
+              {/* Desktop Micro-Registration Eyebrow */}
               <div className="hero-sub-reveal hidden md:flex items-center gap-2.5 mb-4">
                 <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full bg-[#FF551A] opacity-65" />
-                  <span className="relative inline-flex h-2 w-2 bg-[#FF551A]" />
+                  <span className="animate-pulse inline-flex h-2 w-2 bg-[#FF551A]" />
                 </span>
                 <span className="font-mono text-[10px] lg:text-[11px] font-medium tracking-[0.22em] text-[#121212]/70 uppercase">
                   SYSTEMS ARCHITECT • KERALA, IN
@@ -307,6 +339,7 @@ export default function Hero() {
                 </p>
 
                 <a
+                  ref={ctaRef}
                   href="#projects"
                   onClick={handleScrollToProjects}
                   className="group inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.16em] uppercase text-[#121212] hover:text-[#FF551A] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF551A]"
@@ -382,7 +415,7 @@ export default function Hero() {
                   aria-hidden="true"
                   className="hidden sm:flex items-center gap-2 absolute -right-7 bottom-4 writing-vertical-rl font-mono text-[9.5px] tracking-[0.2em] text-[#121212]/55 group-hover/portrait:text-[#FF551A] transition-colors duration-300 uppercase select-none"
                 >
-                  <span>THIRUVANANTHAPURAM, IN</span>
+                  <span>KOCHI, IN</span>
                 </div>
 
                 {/* Lightweight Cream-Backed Circular Stamp Seal (Accelerates on Portrait Hover) */}
@@ -418,7 +451,7 @@ export default function Hero() {
               {/* Minimal Editorial Micro-Caption Below Portrait */}
               <div className="mt-5 flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-[#121212]/65 uppercase">
                 <span>PORTRAIT • 00</span>
-                <span className="sm:hidden">THIRUVANANTHAPURAM, IN</span>
+                <span className="sm:hidden">KOCHI, IN</span>
                 <span className="hidden sm:inline text-[#121212]/45">2026 EDITION</span>
               </div>
             </div>

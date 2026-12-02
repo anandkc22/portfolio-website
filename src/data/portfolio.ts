@@ -5,12 +5,19 @@ export interface NavLinkItem {
   href: string;
 }
 
+export interface ExperienceDeliverable {
+  title: string;
+  summary: string;
+  tags: string[];
+}
+
 export interface ExperienceEntry {
   heading: string;
   role: string;
   organization: string;
   location: string;
   bullets: string[];
+  deliverables: ExperienceDeliverable[];
 }
 
 export interface EducationEntry {
@@ -39,11 +46,11 @@ export const SITE_META = {
     { solid: 'AI ENG', outline: 'INEER' },
   ] as const,
   heroSummary:
-    'Engineering scalable full-stack platforms, real-time voice agents, and production RAG architectures.',
+    'Designing and building modern web applications, intelligent systems, and reliable software end to end.',
   heroStampText: 'BUILD • 2026 • BUILD • 2026 • ',
   email: 'kcanand555@gmail.com',
   phone: '+91 8129975669',
-  location: 'Thiruvananthapuram, Kerala, India',
+  location: 'Kochi, Kerala, India',
   copyright: '© 2026 ANAND KC',
 };
 
@@ -127,13 +134,11 @@ export const CAPABILITIES: CapabilityCategory[] = [
     filterId: 'ai-agents',
     title: 'AI & AGENTS',
     skills: [
-      'Generative AI',
-      'Large Language Models (LLMs)',
+      'Generative AI & LLMs',
       'LangChain',
       'LangGraph',
-      'RAG',
-      'Reranking',
-      'Model Context Protocol (MCP)',
+      'RAG & Reranking',
+      'MCP',
       'Adaptive Model Routing',
       'Gemini Live',
       'Azure OpenAI',
@@ -149,24 +154,19 @@ export const CAPABILITIES: CapabilityCategory[] = [
     filterId: 'cloud-data',
     title: 'CLOUD & VECTOR DATA',
     skills: [
-      'PostgreSQL',
-      'pgvector',
+      'PostgreSQL & pgvector',
       'Redis',
       'MongoDB',
       'Google Firestore',
       'Azure Cosmos DB',
       'Azure AI Search',
-      'SQLAlchemy',
-      'Alembic',
+      'SQLAlchemy & Alembic',
       'Microsoft Azure',
       'GCP (Cloud Run)',
       'Microsoft SSO (Entra ID)',
-      'JWT',
-      'RBAC',
-      'Docker',
-      'CI/CD',
-      'Git',
-      'GitHub Actions',
+      'JWT & RBAC',
+      'Docker & CI/CD',
+      'Git & GitHub Actions',
     ],
   },
 ];
@@ -185,11 +185,31 @@ export const EXPERIENCE: ExperienceEntry = {
   heading: 'EXPERIENCE — TCS',
   role: 'Full-Stack & AI Engineer (May 2025 – Present)',
   organization: 'Tata Consultancy Services (TCS)',
-  location: 'Thiruvananthapuram, Kerala, India',
+  location: 'Kochi, Kerala, India',
   bullets: [
     'Enterprise ServiceNow RAG Assistant: Owned the React, TypeScript, and Tailwind CSS frontend and implemented Microsoft SSO authentication, Cosmos DB data layer workflows, and FastAPI backend integration; indexed 200+ pages across 4 enterprise manuals in Azure AI Search with Azure OpenAI, retrieval reranking, and live ServiceNow ticket lookups.',
     'Telecom Voice AI Support Agent: Engineered real-time FastAPI and WebSocket backend orchestration on Google Cloud and Firestore using Gemini Live, Vobiz, LangChain, and RAG, improving response latency and voice UX via prompt engineering, background noise reduction, and barge-in handling.',
     'AI Learning Platform: Built an end-to-end interactive learning platform (React, TypeScript, FastAPI, LangChain, RAG, MongoDB) featuring an AI mentor, image and voice-backed explanations, live discussion chat, leaderboards, and automated completion certificate generation.',
+  ],
+  deliverables: [
+    {
+      title: 'Enterprise ServiceNow RAG Assistant',
+      summary:
+        'Owned the React/TypeScript frontend, Microsoft SSO, Cosmos DB workflows, and FastAPI integration; indexed 200+ manual pages in Azure AI Search with reranking and live ServiceNow lookups.',
+      tags: ['React', 'FastAPI', 'Azure AI Search', 'Azure OpenAI', 'Cosmos DB'],
+    },
+    {
+      title: 'Telecom Voice AI Support Agent',
+      summary:
+        'Engineered real-time FastAPI and WebSocket voice orchestration on Google Cloud and Firestore with Gemini Live, Vobiz, LangChain, noise reduction, and barge-in handling.',
+      tags: ['Gemini Live', 'FastAPI', 'WebSockets', 'Firestore', 'LangChain'],
+    },
+    {
+      title: 'AI Learning Platform',
+      summary:
+        'Built an end-to-end interactive learning platform featuring an AI mentor, image and voice-backed explanations, live discussion chat, leaderboards, and automated completion certificates.',
+      tags: ['React', 'TypeScript', 'FastAPI', 'RAG', 'MongoDB'],
+    },
   ],
 };
 
@@ -270,6 +290,7 @@ export function collectAllVisibleCopy(projects: ProjectItem[] = PROJECTS): strin
       ...project.highlightPills,
       ...project.verifiedMetrics,
       ...project.fullStack,
+      ...project.stackGroups.flatMap((g) => [g.category, ...g.items]),
       ...project.architectureHighlights
     );
   }

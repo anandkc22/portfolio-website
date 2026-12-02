@@ -3,7 +3,15 @@
 import { useRef, useState, type MouseEvent } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { NAV_LINKS, SITE_META } from '@/src/data/portfolio';
-import { gsap, ScrollTrigger, registerGsapPlugins, useIsomorphicLayoutEffect } from '@/lib/gsap';
+import {
+  attachMagnetic,
+  attachTextScramble,
+  getLenisInstance,
+  gsap,
+  ScrollTrigger,
+  registerGsapPlugins,
+  useIsomorphicLayoutEffect,
+} from '@/lib/gsap';
 import { extractHashTargetId, getAnchorScrollOffset } from '@/src/utils/gsapHelpers';
 
 export default function Navbar() {
@@ -11,11 +19,24 @@ export default function Navbar() {
   const [activeHref, setActiveHref] = useState<string>('');
   const headerRef = useRef<HTMLElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLAnchorElement>(null);
+  const cvRef = useRef<HTMLAnchorElement>(null);
 
   useIsomorphicLayoutEffect(() => {
     registerGsapPlugins();
 
+    const cleanups: Array<() => void> = [];
+
     const ctx = gsap.context(() => {
+      cleanups.push(attachMagnetic(logoRef.current, 0.2));
+      cleanups.push(attachMagnetic(cvRef.current, 0.32));
+
+      const navLinks = gsap.utils.toArray<HTMLAnchorElement>('.nav-scramble-link');
+      for (const linkEl of navLinks) {
+        const text = linkEl.dataset.label ?? linkEl.textContent ?? '';
+        cleanups.push(attachTextScramble(linkEl, linkEl, text));
+      }
+
       // Live scroll progress bar along bottom edge of sticky header
       if (progressBarRef.current) {
         gsap.fromTo(
@@ -62,7 +83,10 @@ export default function Navbar() {
       }
     }, headerRef);
 
-    return () => ctx.revert();
+    return () => {
+      for (const cleanup of cleanups) cleanup();
+      ctx.revert();
+    };
   }, []);
 
   const handleAnchorClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -79,10 +103,17 @@ export default function Navbar() {
     const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 64;
     const offsetY = getAnchorScrollOffset(href, headerHeight);
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lenis = getLenisInstance();
 
     if (prefersReducedMotion) {
       const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - offsetY;
       window.scrollTo({ top: Math.max(0, targetTop) });
+    } else if (lenis) {
+      lenis.scrollTo(targetEl, {
+        offset: -offsetY,
+        duration: 1.25,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      });
     } else {
       gsap.to(window, {
         duration: 0.9,
@@ -105,10 +136,11 @@ export default function Navbar() {
       <div className="w-full px-5 md:px-6 h-16 flex items-center justify-between gap-6">
         {/* Zone 1: Pure Black & White Architectural AKC Monogram Logo */}
         <a
+          ref={logoRef}
           href="#top"
           onClick={(e) => handleAnchorClick(e, '#top')}
           aria-label="AKC — Back to top"
-          className="group inline-flex items-stretch h-9 md:h-10 border-[1.5px] border-[#121212] bg-[#FFFFFF] shrink-0 select-none transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#121212]"
+          className="group inline-flex items-stretch h-9 md:h-10 border-[1.5px] border-[#121212] bg-[#FFFFFF] shrink-0 select-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#121212]"
         >
           <span className="inline-flex items-center justify-center bg-[#121212] text-[#FFFFFF] px-2.5 md:px-3 font-display text-[21px] md:text-[24px] leading-none tracking-[0.03em] uppercase transition-colors duration-200 group-hover:bg-[#FFFFFF] group-hover:text-[#121212]">
             A
@@ -129,8 +161,9 @@ export default function Navbar() {
               <a
                 key={link.href}
                 href={link.href}
+                data-label={link.label}
                 onClick={(e) => handleAnchorClick(e, link.href)}
-                className={`font-sans text-[12px] font-bold tracking-[0.14em] uppercase whitespace-nowrap shrink-0 relative py-1 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF551A] after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:bg-[#FF551A] after:transition-all after:duration-200 ${
+                className={`nav-scramble-link font-sans text-[12px] font-bold tracking-[0.14em] uppercase whitespace-nowrap shrink-0 relative py-1 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF551A] after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:bg-[#FF551A] after:transition-all after:duration-200 ${
                   isActive
                     ? 'text-[#FF551A] after:w-full'
                     : 'text-[#121212] hover:text-[#FF551A] after:w-0 hover:after:w-full'
@@ -145,10 +178,11 @@ export default function Navbar() {
         {/* Zone 3: Solid Black CV Pill CTA + Mobile Drawer Trigger */}
         <div className="flex items-center gap-3 shrink-0">
           <a
+            ref={cvRef}
             href={SITE_META.cvUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1.5 rounded-full bg-[#121212] text-[#F3EFEA] px-5 py-2 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase whitespace-nowrap shrink-0 hover:bg-[#FF551A] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF551A]"
+            className="group inline-flex items-center gap-1.5 rounded-full bg-[#121212] text-[#F3EFEA] px-5 py-2 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase whitespace-nowrap shrink-0 hover:bg-[#FF551A] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF551A]"
           >
             <span>CV</span>
             <ArrowUpRight

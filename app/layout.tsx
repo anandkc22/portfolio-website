@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Anton, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import MotionProvider from '@/components/MotionProvider';
 import './globals.css';
 
 const anton = Anton({
@@ -79,7 +80,7 @@ const PERSON_JSON_LD = {
   telephone: '+91-8129975669',
   address: {
     '@type': 'PostalAddress',
-    addressLocality: 'Thiruvananthapuram',
+    addressLocality: 'Kochi',
     addressRegion: 'Kerala',
     addressCountry: 'IN',
   },
@@ -117,6 +118,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         suppressHydrationWarning
         className="bg-[#F3EFEA] text-[#121212] font-sans antialiased selection:bg-[#FF551A] selection:text-[#F3EFEA] overflow-x-clip"
       >
+        <MotionProvider />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_JSON_LD) }}

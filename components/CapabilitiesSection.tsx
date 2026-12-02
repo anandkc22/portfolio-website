@@ -1,9 +1,15 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { CAPABILITIES } from '@/src/data/portfolio';
+import {
+  CAPABILITIES,
+  CAPABILITY_FILTERS,
+  getCapabilityFilterState,
+  type CapabilityFilterId,
+} from '@/src/data/portfolio';
 import {
   animateCounter,
+  attachTiltSpotlight,
   gsap,
   registerGsapPlugins,
   useIsomorphicLayoutEffect,
@@ -13,10 +19,13 @@ export default function CapabilitiesSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const techCountRef = useRef<HTMLSpanElement>(null);
   const [hoveredIndex, setHoveredIndex] = useState<string | null>(null);
+  const [activeFilter, setActiveFilter] = useState<CapabilityFilterId>('all');
   const totalSkillCount = CAPABILITIES.reduce((sum, item) => sum + item.skills.length, 0);
 
   useIsomorphicLayoutEffect(() => {
     registerGsapPlugins();
+
+    const cleanups: Array<() => void> = [];
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
@@ -27,17 +36,26 @@ export default function CapabilitiesSection() {
 
         if (blocks.length > 0 && sectionRef.current) {
           gsap.from(blocks, {
-            y: 24,
-            duration: 0.65,
+            y: 26,
+            duration: 0.7,
             ease: 'power3.out',
-            stagger: 0.08,
+            stagger: 0.09,
             force3D: true,
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: 'top 96%',
+              start: 'top 98%',
               once: true,
             },
           });
+
+          for (const block of blocks) {
+            cleanups.push(
+              attachTiltSpotlight(block, block, {
+                maxTilt: 0,
+                spotlightTarget: block,
+              })
+            );
+          }
         }
 
         if (skillChips.length > 0 && sectionRef.current) {
@@ -46,11 +64,11 @@ export default function CapabilitiesSection() {
             scale: 0.96,
             duration: 0.45,
             ease: 'power2.out',
-            stagger: 0.018,
+            stagger: 0.014,
             force3D: true,
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: 'top 96%',
+              start: 'top 98%',
               once: true,
             },
           });
@@ -64,7 +82,10 @@ export default function CapabilitiesSection() {
       });
     }, sectionRef);
 
-    return () => ctx.revert();
+    return () => {
+      for (const cleanup of cleanups) cleanup();
+      ctx.revert();
+    };
   }, [totalSkillCount]);
 
   return (
@@ -74,8 +95,8 @@ export default function CapabilitiesSection() {
       aria-labelledby="capabilities-heading"
       className="relative bg-[#F3EFEA]"
     >
-      {/* Stepped Architectural Dark Transition Sized to Single Screen Height on Desktop */}
-      <div className="bg-[#121212] text-[#F3EFEA] md:capabilities-step-notch md:h-[calc(100dvh-64px)] md:min-h-[540px] flex flex-col">
+      {/* Stepped Architectural Dark Transition Sized to At Least Single Screen Height on Desktop */}
+      <div className="bg-[#121212] text-[#F3EFEA] md:capabilities-step-notch md:min-h-[calc(100dvh-64px)] flex flex-col">
         <div className="flex-1 w-full max-w-[1280px] mx-auto px-5 sm:px-6 md:px-10 flex flex-col">
           <div className="flex-1 md:border-x md:border-[#F3EFEA]/15 grid grid-cols-1 md:grid-cols-[20%_80%]">
             {/* Shrunk Left 20% Column: Burnt-Orange 02, Rotated Spine & Live Counter */}
@@ -105,7 +126,7 @@ export default function CapabilitiesSection() {
 
             {/* Right 80% Column: Compact Header + Interactive 2x2 Capability Matrix */}
             <div className="px-1 sm:px-5 md:px-8 lg:px-10 pt-7 pb-8 md:pt-12 md:pb-8 flex flex-col min-h-0">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 md:pb-5 shrink-0">
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 md:pb-5 shrink-0">
                 <div>
                   <p className="font-mono text-[10.5px] font-medium tracking-[0.2em] text-[#FF551A] uppercase mb-1.5">
                     CORE STACK &amp; ARCHITECTURE
@@ -117,9 +138,31 @@ export default function CapabilitiesSection() {
                     ENGINEERING CAPABILITIES
                   </h2>
                 </div>
-                <span className="hidden lg:inline-block font-mono text-[10.5px] tracking-[0.18em] text-[#F3EFEA]/45 uppercase whitespace-nowrap">
-                  PRODUCTION STACK
-                </span>
+
+                <div
+                  role="group"
+                  aria-label="Filter capabilities by domain"
+                  className="flex flex-wrap items-center gap-1.5"
+                >
+                  {CAPABILITY_FILTERS.map((filter) => {
+                    const isSelected = activeFilter === filter.id;
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        onClick={() => setActiveFilter(filter.id)}
+                        aria-pressed={isSelected}
+                        className={`px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase border transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF551A] ${
+                          isSelected
+                            ? 'bg-[#FF551A] text-[#F3EFEA] border-[#FF551A]'
+                            : 'bg-transparent text-[#F3EFEA]/65 border-[#F3EFEA]/20 hover:border-[#FF551A]/60 hover:text-[#F3EFEA]'
+                        }`}
+                      >
+                        {filter.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div
@@ -129,14 +172,18 @@ export default function CapabilitiesSection() {
                 {CAPABILITIES.map((category, idx) => {
                   const isTopRow = idx < 2;
                   const isLeftCol = idx % 2 === 0;
-                  const isFocused = hoveredIndex === category.index;
-                  const isDimmed = hoveredIndex !== null && hoveredIndex !== category.index;
+                  const filterState = getCapabilityFilterState(category.filterId, activeFilter);
+                  const isFocused =
+                    hoveredIndex === category.index || filterState === 'highlighted';
+                  const isDimmed =
+                    (hoveredIndex !== null && hoveredIndex !== category.index) ||
+                    (hoveredIndex === null && filterState === 'dimmed');
 
                   return (
                     <div
                       key={category.index}
                       onMouseEnter={() => setHoveredIndex(category.index)}
-                      className={`capability-reveal-block will-change-transform flex flex-col justify-between p-4 sm:p-5 lg:p-6 transition-all duration-300 ${
+                      className={`spotlight-surface capability-reveal-block relative overflow-hidden will-change-transform flex flex-col justify-between p-4 sm:p-5 lg:p-6 transition-all duration-300 ${
                         isTopRow
                           ? 'border-b border-[#F3EFEA]/15'
                           : 'border-b sm:border-b-0 border-[#F3EFEA]/15 last:border-b-0'
@@ -144,10 +191,16 @@ export default function CapabilitiesSection() {
                         isFocused
                           ? 'bg-[#FF551A]/[0.06]'
                           : isDimmed
-                            ? 'opacity-50'
+                            ? 'opacity-35'
                             : 'opacity-100'
                       }`}
                     >
+                      <div
+                        aria-hidden="true"
+                        className={`spotlight-sheen-dark pointer-events-none absolute inset-0 transition-opacity duration-300 ${
+                          isFocused ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      />
                       <div>
                         <div className="flex items-center justify-between gap-3 mb-2">
                           <span

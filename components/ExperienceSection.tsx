@@ -25,9 +25,9 @@ export default function ExperienceSection() {
         if (ghostNumeralRef.current && sectionRef.current) {
           gsap.fromTo(
             ghostNumeralRef.current,
-            { y: -45 },
+            { y: -70 },
             {
-              y: 55,
+              y: 75,
               ease: 'none',
               force3D: true,
               scrollTrigger: {
@@ -44,11 +44,11 @@ export default function ExperienceSection() {
           gsap.from(accentBarRef.current, {
             scaleY: 0,
             transformOrigin: 'top',
-            duration: 0.75,
+            duration: 0.8,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: 'top 95%',
+              start: 'top 98%',
               once: true,
             },
           });
@@ -57,14 +57,14 @@ export default function ExperienceSection() {
         const blocks = gsap.utils.toArray<HTMLElement>('.experience-reveal-card');
         if (blocks.length > 0 && sectionRef.current) {
           gsap.from(blocks, {
-            y: 24,
-            duration: 0.65,
+            y: 28,
+            duration: 0.7,
             ease: 'power3.out',
             stagger: 0.12,
             force3D: true,
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: 'top 96%',
+              start: 'top 98%',
               once: true,
             },
           });
@@ -73,14 +73,14 @@ export default function ExperienceSection() {
         const impactRows = gsap.utils.toArray<HTMLElement>('.experience-impact-row');
         if (impactRows.length > 0 && sectionRef.current) {
           gsap.from(impactRows, {
-            x: -14,
+            x: -16,
             duration: 0.55,
             ease: 'power3.out',
             stagger: 0.08,
             force3D: true,
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: 'top 95%',
+              start: 'top 98%',
               once: true,
             },
           });
@@ -166,19 +166,34 @@ export default function ExperienceSection() {
                 </p>
               </div>
 
-              {/* Interactive Hairline-Divided Numbered Impact Rows */}
+              {/* Interactive Hairline-Divided Numbered Deliverable Rows */}
               <ul className="mt-7 divide-y divide-[#121212]/15 border-y border-[#121212]/15">
-                {EXPERIENCE.bullets.map((bullet, idx) => (
+                {EXPERIENCE.deliverables.map((item, idx) => (
                   <li
-                    key={bullet}
+                    key={item.title}
                     className="experience-impact-row group py-4 px-2 -mx-2 flex items-start gap-4 border-l-2 border-transparent hover:border-[#FF551A] hover:bg-[#121212]/[0.03] hover:pl-3 transition-all duration-200 will-change-transform"
                   >
                     <span className="font-mono text-xs font-bold text-[#FF551A] tabular-nums pt-0.5 shrink-0 group-hover:scale-110 transition-transform duration-200">
                       0{idx + 1}
                     </span>
-                    <span className="font-sans text-sm sm:text-[15px] leading-[1.6] text-[#121212]/85 group-hover:text-[#121212] transition-colors">
-                      {bullet}
-                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-sans text-[15px] font-bold text-[#121212] leading-[1.35]">
+                        {item.title}
+                      </h4>
+                      <p className="font-sans text-sm leading-[1.58] text-[#121212]/80 mt-1">
+                        {item.summary}
+                      </p>
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {item.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="inline-flex items-center px-2 py-0.5 border border-[#121212]/15 bg-[#FFFFFF]/70 font-mono text-[10px] font-medium text-[#121212]/80"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   </li>
                 ))}
               </ul>

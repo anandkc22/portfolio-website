@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { FOOTER_LINKS, SITE_META } from '@/src/data/portfolio';
 import {
+  attachMagnetic,
   attachPointerLayers,
+  attachTextScramble,
   gsap,
   registerGsapPlugins,
   useIsomorphicLayoutEffect,
@@ -18,11 +20,13 @@ export default function Footer() {
   const ghostMouseRef = useRef<HTMLDivElement>(null);
   const headlineStageRef = useRef<HTMLDivElement>(null);
   const dispatchColRef = useRef<HTMLDivElement>(null);
+  const copyBtnRef = useRef<HTMLButtonElement>(null);
 
   useIsomorphicLayoutEffect(() => {
     registerGsapPlugins();
 
     let detachPointer = () => {};
+    const cleanups: Array<() => void> = [];
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
@@ -63,9 +67,9 @@ export default function Footer() {
         if (ghostWatermarkRef.current && footerRef.current) {
           gsap.fromTo(
             ghostWatermarkRef.current,
-            { y: -30 },
+            { y: -55 },
             {
-              y: 35,
+              y: 55,
               ease: 'none',
               force3D: true,
               scrollTrigger: {
@@ -79,14 +83,25 @@ export default function Footer() {
         }
 
         detachPointer = attachPointerLayers(footerRef.current, [
-          { target: headlineStageRef.current, maxX: 8, maxY: 6, duration: 0.7 },
-          { target: ghostMouseRef.current, maxX: -18, maxY: -12, duration: 0.85 },
+          { target: headlineStageRef.current, maxX: 12, maxY: 8, duration: 0.7 },
+          { target: ghostMouseRef.current, maxX: -24, maxY: -16, duration: 0.85 },
         ]);
+
+        cleanups.push(attachMagnetic(copyBtnRef.current, 0.08));
+
+        const footerLinks = gsap.utils.toArray<HTMLAnchorElement>('.footer-scramble-link');
+        for (const linkEl of footerLinks) {
+          const textEl = linkEl.querySelector<HTMLElement>('.footer-scramble-text');
+          const label = linkEl.dataset.label ?? textEl?.textContent ?? '';
+          cleanups.push(attachMagnetic(linkEl, 0.28));
+          cleanups.push(attachTextScramble(linkEl, textEl, label));
+        }
       });
     }, footerRef);
 
     return () => {
       detachPointer();
+      for (const cleanup of cleanups) cleanup();
       ctx.revert();
     };
   }, []);
@@ -169,8 +184,7 @@ export default function Footer() {
         <div className="border-b border-[#F3EFEA]/15 pb-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full bg-[#FF551A] opacity-65" />
-              <span className="relative inline-flex h-2 w-2 bg-[#FF551A]" />
+              <span className="animate-pulse inline-flex h-2 w-2 bg-[#FF551A]" />
             </span>
             <span className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#F3EFEA]/75 uppercase">
               04 — INITIATE CONVERSATION
@@ -220,21 +234,19 @@ export default function Footer() {
             ref={dispatchColRef}
             className="lg:col-span-5 border-t border-[#F3EFEA]/25 pt-5 will-change-transform"
           >
-            <div className="flex items-center justify-between gap-3 mb-4">
+            <div className="mb-3">
               <span className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#F3EFEA]/60 uppercase">
-                DIRECT DISPATCH
-              </span>
-              <span className="font-mono text-[10px] tracking-[0.16em] text-[#FF551A] uppercase">
-                1-CLICK COPY
+                CONTACT
               </span>
             </div>
 
             <p className="font-sans text-sm leading-[1.6] text-[#F3EFEA]/70 mb-5">
-              Building web platforms, multi-agent systems, or voice AI products? Reach out directly.
+              Interested in collaborating or discussing engineering opportunities? Feel free to reach out.
             </p>
 
             {/* Full-Width Burnt-Orange Email Copy Action Bar */}
             <button
+              ref={copyBtnRef}
               type="button"
               onClick={handleCopyEmail}
               aria-live="polite"
@@ -243,7 +255,7 @@ export default function Footer() {
                   ? 'Email address copied to clipboard'
                   : `Copy email address ${SITE_META.email}`
               }
-              className="group w-full bg-[#FF551A] hover:bg-[#ff6d3b] hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-150 px-5 py-4 flex items-center justify-between gap-3 text-[#F3EFEA] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F3EFEA]"
+              className="group w-full bg-[#FF551A] hover:bg-[#ff6d3b] transition-colors duration-150 px-5 py-4 flex items-center justify-between gap-3 text-[#F3EFEA] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F3EFEA]"
             >
               <span className="font-sans text-sm sm:text-lg font-bold tracking-[-0.01em] truncate">
                 {copied ? 'COPIED TO CLIPBOARD' : SITE_META.email}
@@ -308,11 +320,12 @@ export default function Footer() {
               <a
                 key={link.label}
                 href={link.href}
+                data-label={link.label}
                 target={link.external ? '_blank' : undefined}
                 rel={link.external ? 'noopener noreferrer' : undefined}
-                className="group inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-[0.16em] uppercase text-[#F3EFEA] hover:text-[#FF551A] hover:-translate-y-0.5 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF551A]"
+                className="footer-scramble-link group inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-[0.16em] uppercase text-[#F3EFEA] hover:text-[#FF551A] transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF551A]"
               >
-                <span>{link.label}</span>
+                <span className="footer-scramble-text">{link.label}</span>
                 <ArrowUpRight
                   className="w-3.5 h-3.5 opacity-60 transition-transform duration-200 ease-out group-hover:rotate-45 group-hover:opacity-100"
                   aria-hidden="true"

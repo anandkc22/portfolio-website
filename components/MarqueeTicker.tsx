@@ -31,12 +31,29 @@ export default function MarqueeTicker() {
         loopTweenRef.current = loopTween;
 
         let settleTween: gsap.core.Tween | null = null;
+        let skewTween: gsap.core.Tween | null = null;
 
         ScrollTrigger.create({
           start: 0,
           end: 'max',
           onUpdate: (self) => {
-            const targetScale = computeTickerTimeScale(self.getVelocity());
+            const velocity = self.getVelocity();
+            const targetScale = computeTickerTimeScale(velocity);
+
+            if (trackRef.current) {
+              const skew = Math.max(-4.5, Math.min(4.5, velocity / 360));
+              if (Math.abs(skew) > 0.25) {
+                skewTween?.kill();
+                gsap.set(trackRef.current, { skewX: skew });
+                skewTween = gsap.to(trackRef.current, {
+                  skewX: 0,
+                  duration: 0.75,
+                  ease: 'power3.out',
+                  overwrite: 'auto',
+                });
+              }
+            }
+
             if (targetScale <= TICKER_BASE_SCALE + 0.02) return;
 
             settleTween?.kill();
